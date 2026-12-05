@@ -1,447 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>시험범위 정복하기 | 학습 관리</title>
-  <style>
-    :root { --bg:#f4f7f5;--paper:#fff;--ink:#1d3029;--muted:#6c7d76;--accent:#237e60;--light:#e8f4ed;--line:#dce7e0;--red:#b94f4f;--yellow:#976b19;--shadow:0 8px 26px rgba(22,56,39,.06); }
-    * { box-sizing:border-box; } body { margin:0; font-family: 'Pretendard','Malgun Gothic',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
-    button,input,select { font:inherit; } button { cursor:pointer; } button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #a8d8c2;outline-offset:2px; }
-    .shell { max-width:1150px; margin:0 auto; padding:28px 20px 70px; } .header { display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px; } .brand { display:flex;align-items:center;gap:12px; } .logo { width:46px;height:46px;display:grid;place-items:center;background:var(--accent);color:white;border-radius:15px;font-size:23px; } h1 {font-size:23px;line-height:1.2;margin:0;} .subtitle {font-size:12px;color:var(--muted);margin-top:4px;}
-    .nav { display:flex;gap:8px;overflow:auto;padding:8px 0 15px;scrollbar-width:thin; } .nav button { flex:0 0 auto;border:1px solid var(--line);background:white;padding:10px 15px;border-radius:12px;font-weight:700;color:var(--muted); } .nav button.active { background:var(--accent);border-color:var(--accent);color:white; }
-    .panel { background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:23px;margin-bottom:18px; } .view { display:none; } .view.active { display:block; } .page-head { margin:7px 0 20px; } h2 {font-size:25px;margin:0 0 6px;} h3 {font-size:17px;margin:0 0 12px;} p {margin:0;color:var(--muted);} .hint {font-size:13px;color:var(--muted);margin-top:8px;} .muted {color:var(--muted);} .small {font-size:13px;} .grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;} .stat {padding:22px;background:#fff;border:1px solid var(--line);border-radius:18px;} .stat b {display:block;font-size:31px;margin:5px 0;color:var(--accent);} .stat span{font-size:13px;color:var(--muted);} .two {display:grid;grid-template-columns:1fr 1fr;gap:17px;} .stack{display:grid;gap:12px;} .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:15px;} .toolbar h3{margin:0;}
-    .btn {border:0;background:var(--accent);color:#fff;border-radius:10px;padding:11px 17px;font-weight:700;} .btn.secondary{color:var(--accent);background:var(--light);} .btn.danger{color:var(--red);background:#fff0f0;} .btn.ghost{background:#f3f6f4;color:var(--ink);} .btn.mini{font-size:12px;padding:7px 10px;} .btn:hover{filter:brightness(.97);} .input-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;} label.field{display:grid;gap:6px;font-size:13px;font-weight:700;flex:1;min-width:150px;} input,select {min-width:0;border:1px solid #cadbd0;background:white;border-radius:10px;padding:10px 12px;color:var(--ink);} input[type="number"] {width:100%;} input[type="date"] {width:100%;} select {max-width:100%;} .wide{flex:2!important;}
-    .subject{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;} .subject-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;} .subject-head h3{margin:0 0 3px;} .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;} .chip{background:var(--light);color:var(--accent);font-size:12px;font-weight:700;padding:4px 9px;border-radius:100px;} .chip.warn{background:#fff0e3;color:var(--yellow);} .chip.bad{background:#fff0f0;color:var(--red);} .units{display:grid;gap:9px;margin-top:16px;} .unit{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#f7faf8;padding:11px;border-radius:11px;} .unit-main{display:flex;align-items:center;gap:10px;min-width:0;} .unit input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0;} .unit-name{overflow-wrap:anywhere;} .unit-done{text-decoration:line-through;color:var(--muted);} .bar{height:11px;background:#e2ece6;border-radius:999px;overflow:hidden;margin-top:9px;} .bar >div{height:100%;background:var(--accent);transition:width .2s;} .empty{text-align:center;padding:42px 10px;color:var(--muted);background:#f8faf9;border-radius:12px;} .right{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end;} .tag{font-size:12px;padding:5px 9px;border-radius:8px;background:#eff5f0;color:var(--accent);font-weight:700;} .tag.red{background:#fff0f0;color:var(--red);} .tag.orange{background:#fff2e1;color:var(--yellow);} .hero{background:linear-gradient(125deg,#237e60,#4ca988);border:0;color:white;} .hero p{color:#e0f3e9;} .hero h2{font-size:28px;} .hero .btn{background:white;color:var(--accent);margin-top:19px;} .hero .hint{color:#dcf1e5;} .row-sep{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;} .footer{margin-top:25px;text-align:center;font-size:12px;color:var(--muted);} .message{padding:13px 15px;border-radius:12px;background:var(--light);color:#20694f;font-weight:700;} .message.bad{color:var(--red);background:#fff0f0;} .message.warn{color:#8c611d;background:#fff5e7;} .d-day{font-size:29px;font-weight:800;color:var(--accent);} .notice{margin:12px 0;padding:12px 15px;color:#765b22;background:#fff5df;border-radius:11px;font-size:13px;} .toast{position:fixed;bottom:20px;right:20px;background:#203e30;color:white;padding:12px 18px;border-radius:10px;box-shadow:var(--shadow);z-index:10;display:none;} .toast.show{display:block;}
-    @media(max-width:750px){.grid{grid-template-columns:1fr 1fr;}.two{grid-template-columns:1fr;}.shell{padding:18px 12px 60px;}.panel{padding:17px;}.subject-head{flex-direction:column;}.right{justify-content:flex-start;}.header{align-items:start;}h2{font-size:22px;}} @media(max-width:480px){.grid{grid-template-columns:1fr;}.stat{padding:17px;}.brand h1{font-size:19px;}}
-  
-
-/* ===== 완전 리디자인: Studio Study / GitHub Pages ===== */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap');
-:root{--bg:#f5f6fb;--paper:#fff;--ink:#242541;--muted:#777b95;--accent:#6452dd;--accent2:#8979f2;--light:#f0edff;--line:#e9eaf3;--red:#d95b7c;--yellow:#a57929;--shadow:0 12px 35px rgba(54,52,113,.065)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{min-height:100vh;background:radial-gradient(circle at 90% 0%,#eee9ff,transparent 27%),var(--bg);font-family:'Nunito Sans','Malgun Gothic',system-ui,sans-serif;letter-spacing:-.022em;color:var(--ink)}
-.shell{max-width:1530px;display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:86px minmax(72vh,auto) auto;grid-template-areas:'aside header' 'aside main' 'aside footer';gap:0;margin:0 auto;padding:0;min-height:100vh}
-.header{grid-area:header;margin:0;padding:15px 40px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.82);backdrop-filter:blur(14px);position:sticky;top:0;z-index:5;min-height:86px}
-.brand h1{font-size:21px;letter-spacing:-.055em}.brand .logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#5f4bdc,#a295fa);box-shadow:0 7px 18px rgba(96,73,200,.18);transform:rotate(-7deg)}.subtitle{font-size:12px}.header .right{gap:8px}.header .btn.secondary{background:#f2efff;color:#5745cb}.header .btn.ghost{background:#fff1f4;color:#bf5273}
-.nav{grid-area:aside;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0;padding:36px 15px;background:#191a36;border-right:1px solid #303050;overflow:auto;box-shadow:8px 0 28px rgba(31,30,65,.07)}
-.nav:before{content:'S / STUDY SPACE';color:#dcd6ff;font-weight:900;font-size:15px;letter-spacing:.11em;margin:0 10px 28px;padding:10px 3px 26px;border-bottom:1px solid rgba(255,255,255,.13)}
-.nav:after{content:'YOUR PERSONAL STUDY LAB  ✦';font-size:10px;letter-spacing:.12em;color:#a19abf;margin:auto 11px 0;padding-top:22px}
-.nav button{display:flex;align-items:center;text-align:left;min-height:46px;flex:none;white-space:normal;padding:12px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:#b9b9d5;font-size:13px;font-weight:800;transition:all .18s}
-.nav button:hover{background:#303052;color:white;transform:translateX(3px)}.nav button.active{background:linear-gradient(115deg,#6656d5,#7c69e4);border-color:#8373ed;color:white;box-shadow:0 8px 19px rgba(95,75,210,.26)}
-main{grid-area:main;padding:31px 39px 54px;min-width:0}.footer{grid-area:footer;padding:0 40px 25px;margin:0;text-align:left;font-size:11px;color:#9293a9}
-.view{animation:fadein .25s ease}@keyframes fadein{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
-.page-head{margin:0 0 23px;padding:2px 0 5px}.page-head:before{content:'MY STUDY WORKSPACE';display:block;color:var(--accent);font-size:11px;letter-spacing:.15em;font-weight:900;margin-bottom:10px}.page-head h2{font-size:32px;letter-spacing:-.07em}.page-head p{font-size:14px;margin-top:5px}
-.panel{border-radius:21px;border:1px solid var(--line);padding:25px;box-shadow:var(--shadow);margin-bottom:18px;background:var(--paper)}h3{font-size:17px;font-weight:900;letter-spacing:-.04em}.stack{gap:14px}.grid{gap:16px}.two{gap:16px}
-.hero{border:0;background:linear-gradient(118deg,#242449 0%,#35316b 51%,#6857c9 100%);color:white;min-height:328px;display:flex;align-items:center;overflow:hidden;position:relative;box-shadow:0 19px 42px rgba(51,43,121,.2);padding:39px 44px}
-.hero:before{content:'';position:absolute;width:530px;height:530px;right:-210px;top:-220px;border-radius:50%;border:1px solid rgba(255,255,255,.15);box-shadow:0 0 0 48px rgba(255,255,255,.045),0 0 0 106px rgba(255,255,255,.04)}
-.hero:after{content:'✦';position:absolute;right:42%;bottom:30px;color:#d0c5ff;font-size:36px;opacity:.4}
-.hero-copy{max-width:570px;position:relative;z-index:2}.hero-label{display:inline-flex;align-items:center;gap:6px;color:#dcd2ff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:100px;padding:7px 12px;font-size:11px;letter-spacing:.1em;font-weight:900}
-.hero h2{font-size:clamp(28px,3vw,43px);letter-spacing:-.075em;line-height:1.26;margin:16px 0 13px}.hero p{color:#d7d7ed;line-height:1.8;font-size:14px}.hero .hint{color:#bbb9df;font-size:11px;max-width:500px;margin-top:13px}.hero .btn{margin-top:20px;color:#3b316f;background:#fff;box-shadow:0 8px 22px rgba(24,18,62,.18)}
-.hero-illustration{position:absolute;right:60px;top:53px;width:210px;height:222px;transform:rotate(9deg);filter:drop-shadow(0 20px 17px rgba(11,10,37,.2));pointer-events:none}.hero-book{width:174px;height:207px;background:#fffefc;border-radius:14px;border-left:11px solid #b6adf8;box-shadow:0 10px 0 #dcd6fc,0 15px 28px rgba(0,0,0,.16);padding:30px 19px;position:relative}.hero-book:before{content:'✓';display:grid;place-items:center;width:49px;height:49px;background:#eeebff;border-radius:15px;color:#6853dd;font-size:32px;font-weight:900;margin-bottom:20px}.hero-line{height:9px;background:#e8e4f9;border-radius:10px;margin:10px 0}.hero-line.short{width:65%}.hero-sparkle{position:absolute;right:-12px;top:-15px;display:grid;place-items:center;background:#ffdf90;color:#8e6316;border-radius:14px;width:52px;height:52px;font-size:26px;transform:rotate(-18deg)}
-.stat{min-height:149px;border-radius:20px;padding:22px 24px;background:var(--paper);border:1px solid var(--line);position:relative;overflow:hidden;box-shadow:var(--shadow)}.stat:after{content:'◈';position:absolute;right:21px;top:18px;font-size:26px;color:#cec7ff}.stat:nth-child(2):after{content:'✓';color:#8cd7bb}.stat:nth-child(3):after{content:'✧';color:#f3bf82}.stat span{font-size:13px;font-weight:800}.stat b{color:#6756d9;font-size:36px;letter-spacing:-.07em;margin:14px 0 0}.stat:nth-child(2) b{color:#22a17e}.stat:nth-child(3) b{color:#d68e53}
-.btn{border-radius:12px;background:#6453db;padding:11px 17px;transition:filter .2s,transform .2s;box-shadow:none}.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}.btn.secondary{background:#efecff;color:#5b4acb}.btn.danger{background:#ffedf1;color:#c65070}.btn.ghost{background:#f4f4f9;color:#5e6078}.btn.mini{padding:8px 12px}
-.subject{background:var(--paper);border:1px solid var(--line);padding:20px;border-radius:17px}.subject-head h3{font-size:17px}.unit{background:#f7f7fc;border:1px solid #f1f0f8;padding:12px 13px;border-radius:12px}.unit input[type=checkbox]{accent-color:#6556db}.bar{height:11px;background:#eeecfc}.bar>div{background:linear-gradient(90deg,#6a58df,#ad9cf4);border-radius:20px}.chip{background:#efedff;color:#6754d4}.tag{background:#f1efff;color:#6755d1}.message{background:#f0edff;color:#5145b6}.message.bad{background:#fff0f3;color:#b54366}.message.warn{background:#fff6e9;color:#9a6b23}.notice{background:#fff9ed;color:#936d35}.d-day{color:var(--accent)}
-input,select{background:#fdfdff;border:1px solid #dcddeb;border-radius:11px;padding:12px 13px}input:focus,select:focus{border-color:#7867e8}label.field{font-size:13px} .empty{border:1px dashed #d9d9ec;background:#fafaff}.footer,.muted{color:var(--muted)}.toast{background:#282449;border-radius:12px}
-/* home-specific discovery panels */
-.quick-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 19px}.quick-link{border:1px solid #e8e8f3;background:var(--paper);border-radius:17px;min-height:88px;text-align:left;display:flex;align-items:center;gap:12px;padding:16px;color:var(--ink);transition:transform .2s,box-shadow .2s;cursor:pointer}.quick-link:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.quick-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:#efebff;flex:none}.quick-link:nth-child(2) .quick-icon{background:#e5f8f0}.quick-link:nth-child(3) .quick-icon{background:#fff0e4}.quick-link strong{display:block;font-size:13px;font-weight:900}.quick-link small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-.section-eyebrow{margin:25px 0 12px;font-size:11px;letter-spacing:.14em;font-weight:900;color:#9698ad}.today-chip{display:inline-flex;align-items:center;background:#f4f0ff;border:1px solid #e7e0ff;color:#6050c5;border-radius:100px;padding:8px 12px;font-size:12px;font-weight:900;margin-bottom:14px}.header .right .btn{white-space:nowrap}
-/* accessible dark mode */
-body.dark{--bg:#111425;--paper:#1e2238;--ink:#f2f0ff;--muted:#a6a8c1;--light:#2c2b50;--line:#333752;--shadow:0 10px 30px rgba(0,0,0,.14);background:#111425}
-body.dark .header{background:#1c2035;border-color:#343751}body.dark .nav{background:#12152b}body.dark .panel,body.dark .subject,body.dark .stat,body.dark .quick-link{background:var(--paper);border-color:var(--line)}body.dark .unit,body.dark .empty{background:#262b43;border-color:#333751}body.dark input,body.dark select{background:#272c44;color:#eee;border-color:#40445e}body.dark .btn.ghost{background:#353950;color:#ececff}body.dark .btn.secondary{background:#37335a;color:#eee}body.dark .quick-link small{color:#afb1c8}body.dark .today-chip{background:#322e57;color:#d2caff;border-color:#4b4476}body.dark .bar{background:#373752}body.dark .chip{background:#332f58;color:#c8bfff}body.dark .tag{background:#333154;color:#d6cfff}body.dark .message{background:#303153;color:#ddd6ff}body.dark .page-head:before{color:#c0b4ff}
-@media(max-width:1120px){.shell{grid-template-columns:213px minmax(0,1fr)}.nav{padding:32px 12px}.nav button{font-size:12px;padding:11px}.header{padding:15px 25px}main{padding:26px 25px 45px}.hero{padding:34px}.hero-illustration{right:24px;transform:scale(.86) rotate(9deg);transform-origin:center}.hero-copy{max-width:63%}}
-@media(max-width:800px){.shell{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto;grid-template-areas:'header' 'aside' 'main' 'footer'}.header{position:relative;padding:15px 20px}.nav{height:auto;position:sticky;top:0;z-index:4;display:flex;flex-direction:row;overflow-x:auto;padding:10px 15px;gap:7px;box-shadow:0 7px 20px rgba(20,19,56,.12)}.nav:before,.nav:after{display:none}.nav button{white-space:nowrap;min-height:40px}.nav button:hover{transform:none}main{padding:21px 16px 40px}.footer{padding:0 17px 24px}.hero-copy{max-width:67%}.hero-illustration{right:0;transform:scale(.7) rotate(8deg)}.quick-strip{gap:9px}}
-@media(max-width:600px){.header{align-items:flex-start;flex-wrap:wrap;gap:12px}.brand h1{font-size:18px}.header .right{width:100%;justify-content:flex-start}.grid,.two,.quick-strip{grid-template-columns:1fr}.quick-strip{gap:8px}.quick-link{min-height:65px;padding:11px 14px}.hero{min-height:325px;padding:28px 22px;align-items:flex-start}.hero-copy{max-width:100%}.hero h2{font-size:30px}.hero-illustration{opacity:.16;right:-24px;top:80px;transform:scale(.85) rotate(9deg)}.hero .hint{font-size:10px;line-height:1.6}.panel{padding:20px;border-radius:18px}.page-head h2{font-size:27px}.stat{min-height:110px}.stat b{font-size:30px}.shell{overflow:hidden}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-
-/* ─── Custom mascot theme: illustrations integrated into UI ─── */
-.mascot-logo{background:#f0eeff!important;overflow:hidden;transform:none!important;box-shadow:inset 0 0 0 1px #e5e0ff!important;border-radius:16px!important;width:52px!important;height:52px!important}
-.mascot-logo img{width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:scale(1.35) translateY(4px)}
-.title-spark{color:#aa99f5;font-size:18px;vertical-align:top}
-.brand{gap:13px}
-.hero{padding-right:300px;min-height:340px}
-.hero-copy{max-width:625px}
-.hero-mascot{position:absolute;right:32px;bottom:0;width:280px;height:305px;z-index:1;pointer-events:none}
-.hero-mascot img{position:absolute;bottom:-12px;right:8px;width:272px;height:258px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 16px 14px rgba(11,9,39,.15));transform:rotate(-4deg)}
-.hero-speech{position:absolute;right:13px;top:0;background:#fff;color:#493f9b;border-radius:20px 20px 7px 20px;padding:11px 15px;font-size:12px;font-weight:900;z-index:2;box-shadow:0 8px 20px rgba(25,20,72,.15)}
-.hero-speech:after{content:'';position:absolute;right:20px;bottom:-8px;border-left:11px solid transparent;border-top:11px solid #fff}
-.mood-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(115deg,#f3f0ff,#edf8f5);border:1px solid #e4e0f6;border-radius:19px;padding:12px 28px 11px;margin-bottom:15px;min-height:123px;overflow:hidden;position:relative}
-.mood-banner:before{content:'✦';position:absolute;right:140px;top:6px;color:#c9bff5;font-size:43px;opacity:.75}
-.mood-copy{display:flex;flex-direction:column;gap:4px;z-index:1}
-.mood-overline{color:#7765ca;letter-spacing:.12em;font-weight:900;font-size:10px}
-.mood-copy strong{font-size:21px;letter-spacing:-.055em}
-.mood-copy span:last-child{font-size:12px;color:#73768f}
-.mood-banner img{height:118px;max-width:140px;width:130px;object-fit:contain;object-position:center bottom;align-self:flex-end;margin-bottom:-13px;filter:drop-shadow(0 8px 7px rgba(28,40,35,.12));flex:none;transition:opacity .18s}
-.page-head{position:relative;min-height:130px;background:linear-gradient(120deg,#f0ecff,#f8f8ff);border-radius:20px;padding:24px 145px 22px 26px;margin-bottom:19px;overflow:hidden;border:1px solid #e9e5f6}
-.page-head:before{margin-bottom:4px}
-.page-head h2{position:relative;z-index:1}
-.page-head p{position:relative;z-index:1}
-.page-sticker{position:absolute;right:24px;bottom:-10px;width:118px;height:128px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 6px rgba(38,33,74,.08));transform:rotate(5deg)}
-.upcoming-panel,.progress-panel{position:relative;overflow:hidden}
-.panel-corner{position:absolute;width:77px;height:83px;object-fit:contain;object-position:center bottom;right:13px;bottom:-18px;opacity:.32;pointer-events:none}
-.upcoming-panel > *, .progress-panel > * {position:relative;z-index:1}
-.section-help{font-size:12px;color:var(--muted);margin:0 0 12px;padding:12px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--paper)}
-body.dark .page-head{background:linear-gradient(130deg,#2b2949,#22263f);border-color:#3f3b60}
-body.dark .mood-banner{background:linear-gradient(110deg,#302b51,#203b3f);border-color:#464066}
-body.dark .mood-copy span:last-child{color:#b8b9cb}
-body.dark .mood-overline{color:#b8a9ff}
-@media(max-width:1120px){.hero{padding-right:248px}.hero-copy{max-width:none}.hero-mascot{right:0;width:240px}.hero-mascot img{width:224px}}
-@media(max-width:800px){.hero{padding-right:220px}.hero-mascot{width:225px}.hero-mascot img{width:215px}}
-@media(max-width:600px){.hero{padding:26px 20px 150px;min-height:440px}.hero h2{font-size:29px}.hero-mascot{bottom:-8px;right:-16px;width:190px;height:200px;opacity:.95}.hero-mascot img{width:190px;height:184px;bottom:0}.hero-speech{top:6px;right:25px;font-size:10px}.hero:after{display:none}.hero .hint{max-width:calc(100% - 88px)}.mood-banner{padding:13px 16px;min-height:115px}.mood-copy strong{font-size:16px}.mood-copy span:last-child{font-size:11px;max-width:190px}.mood-banner img{width:100px;height:108px}.page-head{padding:19px 98px 20px 16px;min-height:138px}.page-sticker{width:94px;height:112px;right:-4px}.page-head h2{font-size:24px}.page-head p{font-size:12px}.brand h1{font-size:17px}}
-
-
-/* Ch09: focus/input/scroll interaction, Ch10: timer and responsive media query */
-.timer-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.82fr);gap:22px;align-items:center;background:linear-gradient(125deg,#fff,#f3efff);position:relative;overflow:hidden}
-.timer-overline{display:block;color:var(--accent);font-size:11px;letter-spacing:.14em;font-weight:900;margin-bottom:7px}
-.timer-card h3{font-size:23px;margin-bottom:8px}.timer-lead{font-size:13px;line-height:1.7}
-.timer-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.timer-presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.timer-preset{background:#ede9ff;border:1px solid #ded6ff;color:#5848c2;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px}.timer-preset[aria-pressed="true"]{background:#6452dd;color:white;border-color:#6452dd}
-.timer-clock{text-align:center;position:relative;min-height:203px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.timer-clock:before{content:'';position:absolute;inset:0;margin:auto;width:190px;height:190px;border-radius:50%;border:12px solid #e3defb}
-.timer-clock img{width:76px;height:76px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 6px 8px rgba(56,48,115,.1))}
-.timer-clock strong{font-size:36px;line-height:1.1;letter-spacing:.03em;font-variant-numeric:tabular-nums;position:relative;z-index:1;color:var(--accent)}
-.timer-clock span{font-size:12px;color:var(--muted);font-weight:700;position:relative;z-index:1;margin-top:6px}
-.focus-helper{margin:6px 0 0;font-size:12px;color:var(--muted);font-weight:600;min-height:19px}
-.field:focus-within{color:var(--accent)}.field:focus-within input{border-color:var(--accent);box-shadow:0 0 0 4px rgba(100,82,221,.12)}
-.field input:focus-visible{outline:none}
-.char-counter{color:var(--muted);font-size:12px;font-weight:800;align-self:flex-end}
-.viewport-chip{font-size:11px;font-weight:800;color:var(--accent);background:var(--light);padding:6px 10px;border-radius:999px;white-space:nowrap}
-.to-top{position:fixed;right:22px;bottom:25px;z-index:12;border:0;border-radius:50%;width:48px;height:48px;background:#6452dd;color:white;font-weight:900;font-size:22px;box-shadow:0 8px 26px rgba(45,30,129,.24);transition:transform .2s}.to-top:hover{transform:translateY(-3px)}.to-top[hidden]{display:none}
-body.dark .timer-card{background:linear-gradient(125deg,#252944,#2d2b50)}body.dark .timer-preset{background:#353152;border-color:#4c456f;color:#dad3ff}body.dark .timer-preset[aria-pressed="true"]{background:#7565d9;color:white}body.dark .timer-clock:before{border-color:#413b68}
-@media(max-width:1000px){.timer-card{grid-template-columns:1fr}.timer-clock{min-height:204px}}
-@media(max-width:600px){.timer-card{padding:20px}.timer-card h3{font-size:20px}.timer-clock{min-height:190px}.header .viewport-chip{display:none}.timer-actions .btn{flex:1}.to-top{right:12px;bottom:12px}}
-@media(prefers-reduced-motion:reduce){.to-top,.timer-clock strong{transition:none!important}}
-
-/* 9장 이벤트 처리 실습: 개구리 캐릭터 hover / click 회전 */
-.frog-interactive { cursor: pointer; transform-origin: center center; will-change: rotate; }
-.frog-interactive:focus-visible { outline: 3px solid #a997ff; outline-offset: 4px; border-radius: 12px; }
-/* 기존 캐릭터의 크기/배치 transform은 건드리지 않고 독립적인 rotate만 움직임 */
-@keyframes frog-round { from { rotate: 0deg; } to { rotate: 360deg; } }
-.frog-interactive:hover:not(.frog-click-spin),
-.frog-interactive:focus-visible:not(.frog-click-spin) { animation: none; transform: scale(1.06); }
-.frog-interactive { transition: transform .18s ease, filter .18s ease; }
-.frog-interactive:hover { filter: drop-shadow(0 8px 15px rgba(54,34,87,.14)); }
-.frog-interactive.frog-click-spin { animation: frog-round .75s cubic-bezier(.24,.7,.2,1) 1 both; }
-/* 기존에 클릭을 막아둔 메인 캐릭터도 클릭할 수 있게 변경 */
-.hero-mascot { pointer-events: auto; }
-.hero-mascot .hero-speech { pointer-events: none; }
-.hero-mascot img.frog-interactive { pointer-events: auto; }
-@media (prefers-reduced-motion: reduce) {
-  .frog-interactive:hover, .frog-interactive:focus-visible,
-  .frog-interactive.frog-click-spin { animation: none !important; }
-}
-
-/* 공부 기록에 반응하는 개구리 — 오늘의 진도 상태 */
-.mood-banner{position:relative;overflow:hidden;min-height:200px;padding:24px 205px 24px 26px;transition:background .3s ease,border-color .3s ease}
-.mood-banner .mood-copy{position:relative;z-index:2}
-.mood-banner img#moodMascot{position:absolute;right:22px;bottom:0;width:168px;height:180px;object-fit:contain;object-position:center bottom;max-width:none;filter:drop-shadow(0 12px 10px rgba(40,33,88,.14))}
-.mood-banner.state-fresh{background:linear-gradient(115deg,#f3eeff,#e7f5ff)}
-.mood-banner.state-rest{background:linear-gradient(115deg,#f1effe,#f9f1ff)}
-.mood-banner.state-start{background:linear-gradient(115deg,#e9f6f0,#f5f4ff)}
-.mood-banner.state-progress{background:linear-gradient(115deg,#e7f8e9,#effffc)}
-.mood-banner.state-success{background:linear-gradient(115deg,#eefbe5,#fdf7df)}
-.mood-banner.state-urgent{background:linear-gradient(115deg,#fff1e5,#fff8e8)}
-.mood-banner.state-done{background:linear-gradient(115deg,#f2ebff,#e7fbe9)}
-.mood-banner.state-progress img#moodMascot,.mood-banner.state-success img#moodMascot,.mood-banner.state-done img#moodMascot{animation:mood-hop 1.8s ease-in-out infinite}
-.mood-banner.state-rest img#moodMascot{animation:mood-sway 3s ease-in-out infinite}
-.mood-banner.state-urgent img#moodMascot{animation:mood-wiggle 1.7s ease-in-out infinite}
-.mood-banner.state-start img#moodMascot,.mood-banner.state-fresh img#moodMascot{animation:mood-breathe 3.2s ease-in-out infinite}
-.mood-numbers{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.mood-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;background:rgba(255,255,255,.79);border:1px solid rgba(92,73,163,.09);border-radius:999px;font-size:12px;font-weight:800;color:#423b70}
-.mood-overline{letter-spacing:.1em}
-@keyframes mood-hop{0%,100%{translate:0 0;rotate:0deg}40%{translate:0 -12px;rotate:3deg}70%{translate:0 -3px;rotate:-2deg}}
-@keyframes mood-sway{0%,100%{rotate:-2deg;translate:0 0}50%{rotate:3deg;translate:0 2px}}
-@keyframes mood-wiggle{0%,100%{rotate:0deg}25%{rotate:-4deg}50%{rotate:4deg}75%{rotate:-3deg}}
-@keyframes mood-breathe{0%,100%{scale:1}50%{scale:1.035}}
-.mood-banner img#moodMascot.frog-click-spin{animation:frog-round .75s cubic-bezier(.24,.7,.2,1) 1 both}
-@media(max-width:600px){.mood-banner{min-height:188px;padding:18px 145px 18px 18px}.mood-banner img#moodMascot{width:133px;height:151px;right:2px}.mood-copy strong{font-size:16px}.mood-copy span:last-child{max-width:none}.mood-numbers{gap:5px}.mood-pill{font-size:10px;padding:5px 7px}}
-@media(prefers-reduced-motion:reduce){.mood-banner img#moodMascot{animation:none!important}}
-body.dark .mood-banner{background:linear-gradient(120deg,#2a2c4c,#333153)}
-body.dark .mood-pill{background:#3d3c60;color:#f0ebff}
-
-
-/* 타이머 원 안의 개구리: hover/focus 시 표정·크기 변화 없음. 클릭 시 회전만 실행 */
-#timerMascot.frog-interactive:hover:not(.frog-click-spin),
-#timerMascot.frog-interactive:focus-visible:not(.frog-click-spin) { transform:none; animation:none; }
-#timerMascot.frog-interactive:hover { filter:drop-shadow(0 6px 8px rgba(56,48,115,.1)); }
-
-
-/* Transparent frog cutouts: no square image background in hero or page headers */
-.hero-mascot img, .page-sticker, .mood-banner img, .panel-corner, .frog-interactive {
-  background: transparent !important;
-}
-.hero-mascot { overflow: visible; }
-.hero-mascot img { object-fit: contain; }
-</style>
-<link rel="preload" as="image" href="images/hover-surprised.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="시험범위를 등록하고 공부 진행률, 이해도, 남은 시간을 관리하는 시험 플래너">
+  <title>시험범위 정복하기</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./workbook.js" defer></script>
+  <script src="./app.js" defer></script>
 </head>
 <body>
-<div class="shell">
-  <header class="header"><div class="brand"><div class="logo mascot-logo"><img tabindex="0" role="button" aria-label="개구리를 돌리려면 클릭하거나 엔터를 누르세요" title="🐸 올리면 깜짝! 클릭하면 빙글!" class="frog-interactive" src="images/thinking.png" alt="생각하는 개구리 마스코트"></div><div><h1>시험범위 정복하기 <span class="title-spark">✦</span></h1><div class="subtitle">공부한 양보다, 제대로 이해한 만큼! · 🐸 개구리에 마우스를 올려봐</div></div></div><div class="right"><span class="viewport-chip" id="viewportLabel" aria-label="화면 크기 유형">PC 화면</span><a class="btn mini secondary" href="https://script.google.com/macros/s/AKfycbwLqpOXEvZAQyiP5B_Y_ypJ1FrBUBwkwkWrNPn4RAcOIVnEEZTTIFgHslknEC-iQWdWtg/exec" target="_blank" rel="noopener noreferrer" title="Google Apps Script 배포 버전 열기">🔗 Apps Script 버전 열기</a><button class="btn mini secondary" id="themeToggle" type="button" aria-label="다크 모드 켜기">🌙 다크 모드</button><button class="btn mini ghost" id="resetAll">전체 초기화</button></div></header>
-  <nav class="nav" aria-label="홈페이지 메뉴">
-    <button class="active" data-page="home">🏠 HOME</button><button data-page="register">📝 시험범위 등록</button><button data-page="check">✅ 공부 체크</button><button data-page="understand">🧠 공부한 척 탐지기</button><button data-page="survival">⏳ 생존 계산기</button><button data-page="weak">📕 약점 도감</button><button data-page="dday">📅 시험 D-DAY</button>
-  </nav>
-  <main>
-    <section id="home" class="view active"><div class="panel hero"><div class="hero-copy"><div class="hero-label">✦ MY STUDY DASHBOARD</div><h2>나의 시험범위,<br>오늘도 한 걸음씩 정복!</h2><p>공부한 양과 이해한 정도를 따로 기록하고, 나에게 필요한 다음 공부를 찾아보세요.</p><button class="btn" data-go="register">+ 나의 시험범위 등록하기 →</button><div class="hint">회원가입 없이 누구나 사용 가능 · 기록은 각 브라우저에 저장돼요 · Apps Script 버전과 기록은 동기화되지 않아요.</div></div><div class="hero-mascot" aria-hidden="true"><span class="hero-speech">오늘은 어디부터 정복할까?</span><img src="images/hello.png" alt=""></div></div><div class="mood-banner"><div class="mood-copy"><span class="mood-overline">MY FROG · 오늘의 공부 상태</span><strong id="moodMessage">오늘의 공부를 시작해볼까?</strong><span id="moodSub">완료 체크한 날짜를 기준으로 개구리 표정이 바뀌어!</span><div class="mood-numbers"><span class="mood-pill" id="frogToday">오늘 완료 0개</span><span class="mood-pill" id="frogTotal">전체 진도 0%</span></div></div><img tabindex="0" role="button" aria-label="개구리를 돌리려면 클릭하거나 엔터를 누르세요" title="🐸 올리면 깜짝! 클릭하면 빙글!" class="frog-interactive" id="moodMascot" src="images/thinking.png" alt="학습 상황에 따라 달라지는 개구리 캐릭터"></div><section class="panel timer-card" aria-label="집중 타이머"><div><span class="timer-overline">FOCUS ROOM · 집중 시간</span><h3>개구리와 함께 집중 타이머 ⏱️</h3><p class="timer-lead">타이머를 시작하고 한 단원씩 공부해 보자! 25분 집중 또는 5분 휴식을 선택할 수 있어.</p><div class="timer-presets" role="group" aria-label="타이머 시간 선택"><button type="button" class="timer-preset" data-minutes="25" aria-pressed="true">25분 집중</button><button type="button" class="timer-preset" data-minutes="5" aria-pressed="false">5분 휴식</button><button type="button" class="timer-preset" data-minutes="50" aria-pressed="false">50분 집중</button></div><div class="timer-actions"><button class="btn" id="timerStart" type="button">▶ 시작</button><button class="btn secondary" id="timerPause" type="button" disabled>Ⅱ 일시정지</button><button class="btn ghost" id="timerReset" type="button">↺ 초기화</button></div><p class="hint">타이머는 페이지를 닫거나 새로고침하면 초기화돼요. 학습 기록은 자동 저장돼요.</p></div><div class="timer-clock" role="timer" aria-live="off"><img tabindex="0" role="button" aria-label="개구리를 돌리려면 클릭하거나 엔터를 누르세요" title="🐸 클릭하면 한 바퀴 빙글!" class="frog-interactive" id="timerMascot" src="images/neutral-user.png" alt="집중 시간에 함께하는 개구리"><strong id="timerDisplay">25:00</strong><span id="timerMessage">집중 준비 완료!</span></div></section><div class="today-chip" id="todayChip">✦ 오늘도 한 걸음, 나만의 페이스로</div><div class="grid" id="homeStats"></div><div class="section-eyebrow">QUICK ACTIONS · 바로가기</div><div class="quick-strip"><button class="quick-link" data-go="check"><span class="quick-icon">✅</span><span><strong>공부 완료 체크</strong><small>오늘 끝낸 단원을 기록해요</small></span></button><button class="quick-link" data-go="understand"><span class="quick-icon">🧠</span><span><strong>이해도 점검</strong><small>진짜 아는지 확인해요</small></span></button><button class="quick-link" data-go="survival"><span class="quick-icon">⏳</span><span><strong>생존 계산기</strong><small>남은 시간과 공부량 비교</small></span></button></div><div class="two" style="margin-top:18px"><div class="panel progress-panel"><img class="panel-corner" src="images/student.png" alt="" aria-hidden="true"><h3>📈 전체 공부 진행률</h3><div id="homeProgress"></div></div><div class="panel upcoming-panel"><img class="panel-corner" src="images/coffee.png" alt="" aria-hidden="true"><h3>📅 다가오는 시험</h3><div id="homeUpcoming"></div></div></div><div class="panel"><h3>📚 과목별 현황</h3><div id="homeSubjects" class="stack"></div></div></section>
-    <section id="register" class="view"><div class="page-head"><h2>시험범위 등록</h2><p>과목, 시험 날짜, 단원별 예상 공부 시간을 입력해 주세요.</p><img tabindex="0" role="button" aria-label="개구리를 돌리려면 클릭하거나 엔터를 누르세요" title="🐸 올리면 깜짝! 클릭하면 빙글!" class="page-sticker frog-interactive" src="images/student.png" alt="시험범위 계획 세우기"></div><div class="panel"><h3>새 과목 추가</h3><form id="subjectForm" class="input-row"><label class="field wide">과목명<input id="subjectName" maxlength="40" placeholder="예: 웹프로그래밍" aria-describedby="subjectHelper" required><span class="char-counter" id="subjectCounter">0 / 40자</span><span class="focus-helper" id="subjectHelper">과목명을 입력하세요 · Ctrl+K로 바로 이동</span></label><label class="field">시험 날짜<input id="examDate" type="date" required></label><button class="btn">과목 추가</button></form></div><div class="panel"><h3>과목 및 단원 관리</h3><div id="registerList" class="stack"></div></div></section>
-    <section id="check" class="view"><div class="page-head"><h2>공부 체크</h2><p>완료한 단원을 체크하면 공부 진행률이 자동으로 변해요.</p><img tabindex="0" role="button" aria-label="개구리를 돌리려면 클릭하거나 엔터를 누르세요" title="🐸 올리면 깜짝! 클릭하면 빙글!" class="page-sticker frog-interactive" src="images/hello.png" alt="공부한 만큼 체크!"></div><div id="checkList" class="stack"></div></section>
-    <section id="understand" class="view"><div class="page-head"><h2>공부한 척 탐지기</h2><p>단원을 공부했다는 사실과 이해했다는 사실을 구분해 보세요.</p><img tabindex="0" role="button" aria-label="개구리를 돌리려면 클릭하거나 엔터를 누르세요" title="🐸 올리면 깜짝! 클릭하면 빙글!" class="page-sticker frog-interactive" src="images/thinking.png" alt="정말 이해했을까?"></div><div class="notice">이해도는 스스로 선택하는 자기평가이며 실제 실력을 자동으로 검증하는 기능은 아니에요.</div><div id="understandList" class="stack"></div></section>
-    <section id="survival" class="view"><div class="page-head"><h2>시험 전날 생존 계산기</h2><p>시험 전까지 공부할 수 있는 시간과 남은 공부량을 비교해요.</p><img tabindex="0" role="button" aria-label="개구리를 돌리려면 클릭하거나 엔터를 누르세요" title="🐸 올리면 깜짝! 클릭하면 빙글!" class="page-sticker frog-interactive" src="images/surprised.png" alt="시험까지 남은 시간은?"></div><div class="panel"><div class="input-row"><label class="field">계산할 과목<select id="calcSubject"></select></label><label class="field">하루 공부 가능 시간 (시간)<input type="number" id="dailyHours" min="0" max="24" step="0.5" value="2"></label><button class="btn" id="calculateBtn" type="button">계산하기</button></div><div class="hint">미완료 단원의 예상 공부 시간을 합산합니다. 복습에 필요한 추가 시간은 포함하지 않습니다.</div><div id="calcResult" class="row-sep"></div></div></section>
-    <section id="weak" class="view"><div class="page-head"><h2>약점 도감</h2><p>이해도가 '조금 애매함' 또는 '다시 공부 필요'인 단원을 모아 보여줘요.</p><img tabindex="0" role="button" aria-label="개구리를 돌리려면 클릭하거나 엔터를 누르세요" title="🐸 올리면 깜짝! 클릭하면 빙글!" class="page-sticker frog-interactive" src="images/crying.png" alt="약점도 차근차근"></div><div class="section-help">🌱 약점을 확인하고 이해도를 수정하면, 이 목록에서 사라져요.</div><div id="weakList" class="stack"></div></section>
-    <section id="dday" class="view"><div class="page-head"><h2>시험 D-DAY</h2><p>시험 날짜를 확인하고 과목을 눌러 상세 정보를 확인하세요.</p><img tabindex="0" role="button" aria-label="개구리를 돌리려면 클릭하거나 엔터를 누르세요" title="🐸 올리면 깜짝! 클릭하면 빙글!" class="page-sticker frog-interactive" src="images/coffee.png" alt="D-DAY 확인하기"></div><div id="ddayList" class="stack"></div><div id="ddayDetail" class="panel" hidden></div></section>
-  </main><footer class="footer">시험범위 정복하기 · 누구나 사용 가능 · 기록은 각 브라우저에 저장</footer>
-</div>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-<button type="button" id="backToTop" class="to-top" aria-label="페이지 맨 위로 이동" title="맨 위로" hidden>↑</button>
-<script>
-  // 1. 같은 브라우저에서 새로고침해도 데이터를 복원하기 위한 저장소 이름
-  const STORAGE_KEY = 'studyConquestPublic_v1';
-  // 처음 방문하는 사람은 비어 있는 공부 기록으로 시작합니다.
-  // 사용자가 직접 등록한 데이터만 현재 브라우저에 저장됩니다.
-
-  function futureDate(days) { const d=new Date();d.setDate(d.getDate()+days);return localDate(d); }
-  function localDate(d) {return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
-  function readData() {try {const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))return parsed;}}catch(err){console.warn('저장된 데이터를 읽을 수 없습니다.',err);}return [];}
-  let subjects=readData();
-  function saveData(){try {localStorage.setItem(STORAGE_KEY,JSON.stringify(subjects));}catch(err){notify('브라우저 저장을 사용할 수 없어요. 설정을 확인해 주세요.');console.warn(err);}}
-  function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9);}
-  function safe(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function fmt(n){return Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1});}
-  function dateGap(date){const now=new Date();const a=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());const [y,m,d]=date.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-a)/86400000);}
-  function ddayText(date){const n=dateGap(date);return n===0?'D-DAY':n>0?`D-${n}`:`D+${Math.abs(n)}`;}
-  function datestr(date){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return date;const [y,m,d]=date.split('-');return `${y}.${m}.${d}`;}
-  function unitCount(){return subjects.reduce((n,s)=>n+s.units.length,0);}
-  function doneCount(){return subjects.reduce((n,s)=>n+s.units.filter(u=>u.done).length,0);}
-  function goodCount(){return subjects.reduce((n,s)=>n+s.units.filter(u=>u.understanding==='good').length,0);}
-  function pct(a,b){return b?Math.round(a/b*100):0;}
-  function progress(p){return `<div class="bar"><div style="width:${Math.max(0,Math.min(100,p))}%"></div></div>`;}
-  function notify(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.remove('show'),2500);}
-  function empty(message){return `<div class="empty">${message}<br><button class="btn secondary mini" data-go="register" style="margin-top:12px">시험범위 등록으로 이동</button></div>`;}
-  function selectStatus(value){const names={none:'미평가',good:'완벽히 이해',unsure:'조금 애매함',redo:'다시 공부 필요'};return Object.entries(names).map(([k,v])=>`<option value="${k}" ${value===k?'selected':''}>${v}</option>`).join('');}
-  function renderHome(){
-    const total=unitCount(), done=doneCount(),good=goodCount();
-    // 날짜를 저장한 완료 체크만 '오늘' 기록으로 계산합니다.
-    // 기존 버전에서 이미 완료한 단원은 날짜가 없으므로 오늘 공부했다고 가정하지 않습니다.
-    const today=localDate(new Date());
-    const todayDone=subjects.reduce((n,subject)=>n+subject.units.filter(unit=>unit.done && unit.completedOn===today).length,0);
-    const upcomingDays=subjects.filter(subject=>dateGap(subject.date)>=0).map(subject=>dateGap(subject.date));
-    const closestExam=upcomingDays.length?Math.min(...upcomingDays):null;
-    let mood;
-    if(total===0){
-      mood={state:'fresh',image:'neutral-user.png',title:'오늘부터 같이 시작해 볼까?',detail:'과목과 단원을 등록하면 내가 공부 상태에 따라 달라져!'};
-    } else if(done===total){
-      mood={state:'done',image:'hello.png',title:'시험범위 정복 성공! 🎉',detail:'모든 단원 완료! 이해도가 애매한 곳은 가볍게 복습해 보자.'};
-    } else if(todayDone>=3){
-      mood={state:'success',image:'hello.png',title:'오늘 진짜 많이 했네! 🐸',detail:'오늘 단원을 '+todayDone+'개 완료했어. 개구리가 신나서 폴짝폴짝!'};
-    } else if(todayDone>=2){
-      mood={state:'progress',image:'hello.png',title:'공부 모드 제대로 켜졌어!',detail:'오늘 '+todayDone+'개 단원 완료! 개구리도 신나게 움직이는 중.'};
-    } else if(todayDone===1){
-      mood={state:'start',image:'thinking.png',title:'오늘 첫 단원 완료!',detail:'하나씩 쌓아가면 돼. 다음 단원도 천천히 정복해 보자.'};
-    } else if(closestExam!==null && closestExam<=2){
-      mood={state:'urgent',image:'surprised.png',title:'시험이 가까워졌어! 👀',detail:'오늘 아직 완료 체크가 없어. 우선 작은 단원부터 시작해 보는 건 어때?'};
-    } else {
-      mood={state:'rest',image:'crying.png',title:'개구리가 공부 소식을 기다리는 중…',detail:'오늘 완료한 단원이 아직 없어. 잠깐 쉬는 날이어도 괜찮아!'};
-    }
-    const banner=document.querySelector('.mood-banner');
-    banner.classList.remove('state-fresh','state-rest','state-start','state-progress','state-success','state-urgent','state-done');
-    banner.classList.add('state-'+mood.state);
-    const mascot=document.getElementById('moodMascot');
-    const hero=document.querySelector('.hero-mascot img');
-    const logo=document.querySelector('.mascot-logo img');
-    // 놀란 표정 hover가 적용 중인 사진은 mouseout 이후 원래 표정으로 돌아오게 처리
-    function setFrogPhoto(el,path){
-      if(!el)return;
-      const isHovered=typeof frogOriginals!=='undefined' && frogOriginals.has(el);
-      if(isHovered)frogOriginals.set(el,path);else el.setAttribute('src',path);
-    }
-    setFrogPhoto(mascot,'images/'+mood.image);
-    setFrogPhoto(hero,'images/'+mood.image);
-    setFrogPhoto(logo,'images/'+mood.image);
-    const speech=document.querySelector('.hero-speech');if(speech)speech.textContent=mood.state==='done'?'모두 정복!':mood.state==='urgent'?'시험이 코앞!':mood.state==='success'?'좋아, 잘하고 있어!':'오늘은 어떤 단원부터?';
-    document.getElementById('moodMessage').textContent=mood.title;
-    document.getElementById('moodSub').textContent=mood.detail;
-    document.getElementById('frogToday').textContent='오늘 완료 '+todayDone+'개';
-    document.getElementById('frogTotal').textContent='전체 진도 '+pct(done,total)+'%';
-    document.getElementById('homeStats').innerHTML=[['등록 과목',`${subjects.length}개`],['공부한 단원',`${done}/${total}개`],['이해 완료율',`${pct(good,total)}%`]].map(([a,b])=>`<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
-    document.getElementById('homeProgress').innerHTML=`<div class="toolbar"><strong>${pct(done,total)}%</strong><span class="muted small">${done} / ${total} 단원 완료</span></div>${progress(pct(done,total))}<p class="hint">완료 체크 기준입니다. 이해 완료율과는 다를 수 있어요.</p>`;
-    const upcoming=subjects.filter(s=>dateGap(s.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
-    document.getElementById('homeUpcoming').innerHTML=upcoming.length?upcoming.slice(0,3).map(s=>`<div class="unit" style="margin-bottom:8px"><span>${safe(s.name)}</span><b>${ddayText(s.date)}</b></div>`).join(''):'<p class="muted">다가오는 시험이 없어요.</p>';
-    document.getElementById('homeSubjects').innerHTML=subjects.length?subjects.map(s=>{const d=s.units.filter(u=>u.done).length;return `<div><div class="toolbar" style="margin:0"><strong>${safe(s.name)}</strong><span class="small muted">${pct(d,s.units.length)}% · ${ddayText(s.date)}</span></div>${progress(pct(d,s.units.length))}</div>`;}).join(''):empty('아직 등록된 과목이 없습니다.');
-  }
-  function renderRegister(){document.getElementById('registerList').innerHTML=subjects.length?subjects.map(s=>`<div class="subject"><div class="subject-head"><div><h3>${safe(s.name)}</h3><div class="chips"><span class="chip">시험 ${datestr(s.date)}</span><span class="chip">${s.units.length}개 단원</span></div></div><button class="btn danger mini" data-action="delete-subject" data-id="${s.id}">과목 삭제</button></div><div class="units">${s.units.map(u=>`<div class="unit"><span class="unit-name">${safe(u.name)} <span class="muted small">(${fmt(u.hours)}시간)</span></span><button class="btn danger mini" data-action="delete-unit" data-sid="${s.id}" data-uid="${u.id}">삭제</button></div>`).join('')||'<p class="hint">등록된 단원이 없습니다.</p>'}</div><form class="input-row row-sep" data-form="unit" data-sid="${s.id}"><label class="field wide">단원명<input name="unitName" maxlength="70" placeholder="예: JavaScript 객체" required></label><label class="field">예상 공부 시간<input name="hours" type="number" min="0.5" max="100" step="0.5" value="1" required></label><button class="btn mini">단원 추가</button></form></div>`).join(''):empty('등록된 과목이 없습니다.');}
-  function renderCheck(){document.getElementById('checkList').innerHTML=subjects.length?subjects.map(s=>{const done=s.units.filter(u=>u.done).length;return `<div class="panel"><div class="toolbar"><h3>${safe(s.name)}</h3><b>${pct(done,s.units.length)}% 완료</b></div>${progress(pct(done,s.units.length))}<div class="units">${s.units.map(u=>`<label class="unit"><span class="unit-main"><input type="checkbox" data-check="yes" data-sid="${s.id}" data-uid="${u.id}" ${u.done?'checked':''}><span class="unit-name ${u.done?'unit-done':''}">${safe(u.name)}</span></span><span class="small muted">${fmt(u.hours)}시간</span></label>`).join('')||'<p class="hint">아직 등록된 단원이 없어요.</p>'}</div></div>`;}).join(''):empty('먼저 과목과 단원을 등록해 주세요.');}
-  function renderUnderstand(){document.getElementById('understandList').innerHTML=subjects.length?subjects.map(s=>`<div class="panel"><div class="toolbar"><h3>${safe(s.name)}</h3><span class="chip">이해 완료 ${pct(s.units.filter(u=>u.understanding==='good').length,s.units.length)}%</span></div><div class="units">${s.units.map(u=>`<div class="unit"><div><strong>${safe(u.name)}</strong><div class="small muted">${u.done?'공부 완료':'공부 미완료'}</div></div><select aria-label="${safe(u.name)} 이해도" data-status="yes" data-sid="${s.id}" data-uid="${u.id}">${selectStatus(u.understanding)}</select></div>`).join('')||'<p class="hint">등록된 단원이 없어요.</p>'}</div></div>`).join(''):empty('먼저 과목과 단원을 등록해 주세요.');}
-  function renderCalculator(){const el=document.getElementById('calcSubject');const old=el.value;el.innerHTML=subjects.map(s=>`<option value="${s.id}">${safe(s.name)}</option>`).join('');if(subjects.some(s=>s.id===old))el.value=old;document.getElementById('calcResult').innerHTML=subjects.length?'<p class="hint">과목과 하루 공부 가능 시간을 정한 후 계산하기를 눌러주세요.</p>':empty('먼저 과목을 등록해 주세요.');}
-  function calculate(){const id=document.getElementById('calcSubject').value;const s=subjects.find(x=>x.id===id);const out=document.getElementById('calcResult');if(!s){out.innerHTML=empty('계산할 과목이 없어요.');return;}const daily=Number(document.getElementById('dailyHours').value);if(!Number.isFinite(daily)||daily<0||daily>24){notify('하루 공부 가능 시간을 0~24시간으로 입력해 주세요.');return;}
-    const remain=s.units.filter(u=>!u.done).reduce((a,u)=>a+Number(u.hours),0);const days=dateGap(s.date);const available=Math.max(0,days)*daily;let result,css;
-    if(days<0){result='이미 시험일이 지났습니다. 날짜를 다시 확인해 주세요.';css='warn';}
-    else if(remain===0){result='모든 단원의 학습 완료 체크가 끝났어요! 이해도가 낮은 단원은 복습해 보세요.';css='';}
-    else if(available>=remain){result=`예상 공부 시간을 채울 수 있어요! 여유 시간은 약 ${fmt(available-remain)}시간입니다.`;css='';}
-    else{result=`현재 계획으로는 약 ${fmt(remain-available)}시간이 부족해요. 단원별 시간을 다시 조정해 보세요.`;css='bad';}
-    out.innerHTML=`<div class="grid" style="margin:12px 0"><div class="stat"><span>시험까지 남은 날</span><b>${Math.max(0,days)}일</b></div><div class="stat"><span>남은 공부량</span><b>${fmt(remain)}시간</b></div><div class="stat"><span>공부 가능 시간</span><b>${fmt(available)}시간</b></div></div><div class="message ${css}">${result}</div><p class="hint">계산 기준: 오늘부터 시험 전날까지 ${Math.max(0,days)}일 × 하루 ${fmt(daily)}시간. 단순 예상치이며 학습 속도와 복습 시간은 다를 수 있습니다.</p>`;
-  }
-  function renderWeak(){const weaknesses=subjects.flatMap(s=>s.units.filter(u=>['unsure','redo'].includes(u.understanding)).map(u=>({s,u})));document.getElementById('weakList').innerHTML=weaknesses.length?weaknesses.map(({s,u})=>`<div class="panel"><div class="subject-head"><div><div class="chips" style="margin-top:0"><span class="chip">${safe(s.name)}</span><span class="chip ${u.understanding==='redo'?'bad':'warn'}">${u.understanding==='redo'?'다시 공부 필요':'조금 애매함'}</span></div><h3 style="margin-top:12px">${safe(u.name)}</h3><p class="small">${u.done?'공부 완료':'공부 미완료'} · 예상 ${fmt(u.hours)}시간</p></div><button class="btn secondary mini" data-action="go-understand">이해도 수정 →</button></div></div>`).join(''):'<div class="panel"><div class="empty">현재 약점으로 표시한 단원이 없어요. 🥳<br><span class="small">이해도 점검 메뉴에서 단원 상태를 선택해 보세요.</span></div></div>';}
-  function renderDday(){const sorted=[...subjects].sort((a,b)=>a.date.localeCompare(b.date));document.getElementById('ddayList').innerHTML=sorted.length?sorted.map(s=>`<div class="panel"><div class="subject-head"><div><h3>${safe(s.name)}</h3><p class="small">시험일 ${datestr(s.date)} · 총 ${s.units.length}개 단원</p></div><div class="right"><span class="d-day">${ddayText(s.date)}</span><button class="btn secondary mini" data-action="detail" data-id="${s.id}">상세 보기</button></div></div></div>`).join(''):empty('시험 날짜가 등록된 과목이 없어요.');document.getElementById('ddayDetail').hidden=true;}
-  function render(){renderHome();renderRegister();renderCheck();renderUnderstand();renderCalculator();renderWeak();renderDday();}
-  function navigate(page){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});}
-
-  // 2. 메뉴 클릭 시 화면 전환 (별도의 서버 없이 한 페이지에서 화면 교체)
-  document.addEventListener('click',e=>{const nav=e.target.closest('[data-page],[data-go]');if(nav){navigate(nav.dataset.page||nav.dataset.go);return;}const btn=e.target.closest('[data-action]');if(!btn)return;const a=btn.dataset.action;
-    if(a==='go-understand'){navigate('understand');return;}
-    if(a==='delete-subject'){if(!confirm('이 과목과 모든 단원을 삭제할까요?'))return;subjects=subjects.filter(s=>s.id!==btn.dataset.id);saveData();render();notify('과목을 삭제했어요.');}
-    if(a==='delete-unit'){const s=subjects.find(x=>x.id===btn.dataset.sid);if(!s)return;if(!confirm('이 단원을 삭제할까요?'))return;s.units=s.units.filter(u=>u.id!==btn.dataset.uid);saveData();render();notify('단원을 삭제했어요.');}
-    if(a==='detail'){const s=subjects.find(x=>x.id===btn.dataset.id);if(!s)return;const panel=document.getElementById('ddayDetail');panel.hidden=false;panel.innerHTML=`<h3>${safe(s.name)} 상세 정보</h3><p>시험 날짜: ${datestr(s.date)} (${ddayText(s.date)})</p><p>공부 진행: ${s.units.filter(u=>u.done).length}/${s.units.length}단원</p><p>이해 완료: ${s.units.filter(u=>u.understanding==='good').length}/${s.units.length}단원</p><div style="margin-top:12px">${progress(pct(s.units.filter(u=>u.done).length,s.units.length))}</div>`;panel.scrollIntoView({behavior:'smooth',block:'nearest'});}
-  });
-  // 3. 과목/단원 등록
-  document.getElementById('subjectForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('subjectName').value.trim(),date=document.getElementById('examDate').value;if(!name||!date)return;subjects.push({id:id(),name,date,units:[]});saveData();e.target.reset();render();notify('과목을 등록했어요.');});
-  document.addEventListener('submit',e=>{const form=e.target.closest('[data-form="unit"]');if(!form)return;e.preventDefault();const s=subjects.find(x=>x.id===form.dataset.sid);if(!s)return;const name=form.elements.unitName.value.trim(),hours=Number(form.elements.hours.value);if(!name||!Number.isFinite(hours)||hours<0.5||hours>100){notify('단원명과 예상 시간을 확인해 주세요.');return;}s.units.push({id:id(),name,hours,done:false,understanding:'none'});saveData();render();notify('단원을 추가했어요.');});
-  // 4. 공부 체크 / 이해도 변경 시 자동 저장
-  document.addEventListener('change',e=>{const target=e.target;if(target.dataset.check||target.dataset.status){const s=subjects.find(x=>x.id===target.dataset.sid);const u=s?.units.find(x=>x.id===target.dataset.uid);if(!u)return;if(target.dataset.check){u.done=target.checked;u.completedOn=target.checked?localDate(new Date()):null;}else u.understanding=target.value;saveData();render();}});
-  document.getElementById('calculateBtn').addEventListener('click',calculate);
-  document.getElementById('resetAll').addEventListener('click',()=>{if(!confirm('모든 과목과 학습 기록을 삭제할까요? 이 작업은 되돌릴 수 없어요.'))return;subjects=[];saveData();render();navigate('home');notify('전체 기록을 초기화했어요.');});
-  // 5. 초기 실행 시 브라우저 저장된 내용을 바탕으로 화면 표시
-
-  // 디자인 편의 기능: 날짜 표시와 다크 모드 (공부 기록과 별도로 저장)
-  (function initAppearance(){
-    const key='study_conquest_theme_v1';
-    const themeButton=document.getElementById('themeToggle');
-    function apply(isDark){
-      document.body.classList.toggle('dark',isDark);
-      themeButton.textContent=isDark?'☀️ 라이트 모드':'🌙 다크 모드';
-      themeButton.setAttribute('aria-label',isDark?'라이트 모드 켜기':'다크 모드 켜기');
-    }
-    let initial=false;try{initial=localStorage.getItem(key)==='dark';}catch(e){}
-    apply(initial);
-    themeButton.addEventListener('click',()=>{const isDark=!document.body.classList.contains('dark');apply(isDark);try{localStorage.setItem(key,isDark?'dark':'light')}catch(e){}});
-    const el=document.getElementById('todayChip');
-    if(el)el.textContent='✦ '+new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(new Date())+' · 오늘의 학습 현황';
-  })();
-
-  // ===== Ch09. 이벤트 처리: input, focus, blur, keydown, scroll =====
-  (function initEventFeatures(){
-    const subjectInput=document.getElementById('subjectName');
-    const helper=document.getElementById('subjectHelper');
-    const counter=document.getElementById('subjectCounter');
-    function refreshCounter(){counter.textContent=subjectInput.value.length+' / 40자';}
-    subjectInput.addEventListener('input',refreshCounter); // 입력할 때마다 글자 수 갱신
-    subjectInput.addEventListener('focus',()=>{helper.textContent='시험 과목명을 입력하고 날짜를 선택해 보세요.';});
-    subjectInput.addEventListener('blur',()=>{helper.textContent='과목명을 입력하세요 · Ctrl+K로 바로 이동';refreshCounter();});
-    document.getElementById('subjectForm').addEventListener('submit',()=>setTimeout(refreshCounter,0));
-    // Ctrl+K 또는 Cmd+K: 시험범위 등록으로 이동해 바로 입력
-    document.addEventListener('keydown',(event)=>{
-      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
-        event.preventDefault();navigate('register');subjectInput.focus();
-      }
-      if(event.key==='Escape'&&document.activeElement===subjectInput)subjectInput.blur();
-    });
-    const topButton=document.getElementById('backToTop');
-    function updateScrollButton(){topButton.hidden=window.scrollY<350;}
-    window.addEventListener('scroll',updateScrollButton,{passive:true});
-    topButton.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-    updateScrollButton();
-    // Ch10. resize 이벤트: 반응형 디자인 현재 화면 종류 표시
-    const viewportLabel=document.getElementById('viewportLabel');
-    function updateViewport(){const w=window.innerWidth;viewportLabel.textContent=w<600?'모바일 화면':w<1024?'태블릿 화면':'PC 화면';}
-    window.addEventListener('resize',updateViewport);
-    updateViewport();
-  })();
-
-  // ===== Ch10. BOM의 setInterval(): 실제 흐른 시간을 기준으로 집중 타이머 실행 =====
-  (function initStudyTimer(){
-    const clock=document.getElementById('timerDisplay');
-    const info=document.getElementById('timerMessage');
-    const mascot=document.getElementById('timerMascot');
-    const start=document.getElementById('timerStart');
-    const pause=document.getElementById('timerPause');
-    const reset=document.getElementById('timerReset');
-    const choices=[...document.querySelectorAll('[data-minutes]')];
-    let selectedMinutes=25, remainingMs=25*60*1000, deadline=null, interval=null;
-    function formatClock(ms){const seconds=Math.ceil(Math.max(0,ms)/1000);return String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
-    function display(){clock.textContent=formatClock(remainingMs);document.title=(interval?'⏳ '+clock.textContent+' · ':'')+'시험범위 정복하기 | 학습 관리';}
-    function stop(){if(interval!==null){clearInterval(interval);interval=null;} deadline=null;start.disabled=false;pause.disabled=true;start.textContent='▶ 시작';}
-    function finish(){stop();remainingMs=0;display();info.textContent=selectedMinutes===5?'휴식 끝! 다시 집중해 볼까?':'집중 시간 완료! 잘했어!';notify('타이머 완료! 잠깐 쉬거나 다음 단원을 시작해 봐.');}
-    function tick(){if(deadline===null)return;remainingMs=Math.max(0,deadline-Date.now());display();if(remainingMs<=0)finish();}
-    function begin(){if(interval!==null)return;if(remainingMs<=0)remainingMs=selectedMinutes*60*1000;deadline=Date.now()+remainingMs;interval=setInterval(tick,250);start.disabled=true;pause.disabled=false;info.textContent=selectedMinutes===5?'휴식 중 🌿':'집중 중! 📖';tick();}
-    function halt(){if(interval===null)return;remainingMs=Math.max(0,deadline-Date.now());stop();display();info.textContent='일시정지했어. 다시 시작해도 돼!';}
-    function fresh(){stop();remainingMs=selectedMinutes*60*1000;display();info.textContent='집중 준비 완료!';}
-    start.addEventListener('click',begin);
-    pause.addEventListener('click',halt);
-    reset.addEventListener('click',fresh);
-    choices.forEach(choice=>choice.addEventListener('click',()=>{selectedMinutes=Number(choice.dataset.minutes);choices.forEach(b=>b.setAttribute('aria-pressed',String(b===choice)));fresh();}));
-    // 탭이 잠깐 비활성화되어도 Date.now()로 실제 남은 시간을 다시 계산
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
-    display();
-  })();
-
-  render();
-
-  // 9장: 마우스 이벤트(click, mouseenter는 CSS :hover로 구현)와 키보드 이벤트
-  // 개구리 위에 마우스를 두면 회전, 클릭하거나 Enter/Space를 누르면 빠르게 한 바퀴!
-
-  // 9장 이벤트 처리: 개구리에게 마우스를 올리면 놀란 표정으로 변경!
-  // 마우스를 떼면 원래 표정으로 돌아갑니다. 모바일에서는 한 번 터치하면 잠시 바뀝니다.
-  var frogOriginals = new WeakMap();
-  const hoverFrogSrc = 'images/hover-surprised.png';
-  const frogHoverSelector = 'img.frog-interactive, .hero-mascot img, img.panel-corner';
-  function showSurprisedFrog(img) {
-    if (img && img.id === 'timerMascot') return; // 타이머 개구리는 클릭 회전만!
-    if (!img || img.getAttribute('src') === hoverFrogSrc) return;
-    frogOriginals.set(img, img.getAttribute('src'));
-    img.src = hoverFrogSrc;
-  }
-  function restoreFrog(img) {
-    if (!img) return;
-    const old = frogOriginals.get(img);
-    if (old) {
-      img.src = old;
-      frogOriginals.delete(img);
-    }
-  }
-  // mouseover/out은 이벤트 위임으로 기존 개구리뿐 아니라 화면의 모든 개구리에 적용
-  document.addEventListener('mouseover', function(e) {
-    const frog = e.target.closest(frogHoverSelector);
-    if (frog && !frog.contains(e.relatedTarget)) showSurprisedFrog(frog);
-  });
-  document.addEventListener('mouseout', function(e) {
-    const frog = e.target.closest(frogHoverSelector);
-    if (frog && !frog.contains(e.relatedTarget)) restoreFrog(frog);
-  });
-  document.addEventListener('focusin', function(e) {
-    if (e.target.matches('img.frog-interactive')) showSurprisedFrog(e.target);
-  });
-  document.addEventListener('focusout', function(e) {
-    if (e.target.matches('img.frog-interactive')) restoreFrog(e.target);
-  });
-  // 마우스가 없는 터치 화면에서 반응 확인용. 기존 클릭 회전 기능도 계속 작동해요.
-  document.addEventListener('pointerdown', function(e) {
-    if (e.pointerType !== 'touch') return;
-    const frog = e.target.closest(frogHoverSelector);
-    if (!frog) return;
-    showSurprisedFrog(frog);
-    window.setTimeout(function() { restoreFrog(frog); }, 1200);
-  });
-
-  function spinFrog(img) {
-    img.classList.remove('frog-click-spin');
-    void img.offsetWidth; // 연속 클릭 시 애니메이션을 처음부터 다시 실행
-    img.classList.add('frog-click-spin');
-  }
-  document.addEventListener('click', function(event) {
-    const frog = event.target.closest('img.frog-interactive');
-    if (frog) spinFrog(frog);
-  });
-  document.addEventListener('keydown', function(event) {
-    const frog = event.target.closest('img.frog-interactive');
-    if (frog && (event.key === 'Enter' || event.key === ' ')) {
-      event.preventDefault();
-      spinFrog(frog);
-    }
-  });
-  document.addEventListener('animationend', function(event) {
-    if (event.target.matches('img.frog-interactive.frog-click-spin')) {
-      event.target.classList.remove('frog-click-spin');
-    }
-  });
-</script>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <span>시험범위 정복하기<small>나의 시험 플래너</small></span>
+      </a>
+      <!-- 메뉴 링크의 # 값으로 화면을 고른다. -->
+      <nav aria-label="시험 플래너 메뉴">
+        <a href="#home"><span aria-hidden="true">⌂</span>HOME</a>
+        <a href="#register"><span aria-hidden="true">＋</span>시험범위 등록</a>
+        <a href="#check"><span aria-hidden="true">✓</span>단원 체크</a>
+        <a href="#understand"><span aria-hidden="true">◈</span>이해도 점검</a>
+        <a href="#calculator"><span aria-hidden="true">◷</span>공부 가능 시간 계산기</a>
+        <a href="#review"><span aria-hidden="true">≡</span>이해도 최종점검</a>
+        <a href="#exams"><span aria-hidden="true">▦</span>시험 D-DAY</a>
+      </nav>
+      <div class="storage"><span aria-hidden="true">●</span><div><strong>엑셀 파일로 저장</strong><small>저장한 파일을 다시 불러오면 기록을 이어 쓸 수 있어요.</small></div></div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="top"><span id="page-label"></span><time id="today"></time></header>
+      <section class="file-bar" aria-label="엑셀 파일 관리">
+        <div class="file-copy">
+          <h2><span aria-hidden="true">▦</span> 엑셀 파일</h2>
+          <p id="file-status" class="caption" aria-live="polite">현재 기록을 .xlsx로 저장하거나 저장한 파일을 불러오세요.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary" id="excel-import">엑셀 불러오기</button>
+          <button type="button" class="primary" id="excel-download">엑셀 저장</button>
+          <button type="button" class="secondary" id="excel-connect" hidden>자동 저장 연결</button>
+        </div>
+        <input hidden id="excel-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      </section>
+      <!-- 선택한 메뉴의 내용이 이 영역에 들어간다. -->
+      <div id="view"></div>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+  <noscript>시험 플래너를 사용하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
 </body>
 </html>
