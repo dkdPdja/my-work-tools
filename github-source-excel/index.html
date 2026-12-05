@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="시험범위를 등록하고 공부 진행률, 이해도, 남은 시간을 관리하는 시험 플래너">
+  <title>시험범위 정복하기</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./workbook.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">✓</span>
+        <span>시험범위 정복하기<small>나의 시험 플래너</small></span>
+      </a>
+      <!-- 메뉴 링크의 # 값으로 화면을 고른다. -->
+      <nav aria-label="시험 플래너 메뉴">
+        <a href="#home"><span aria-hidden="true">⌂</span>HOME</a>
+        <a href="#register"><span aria-hidden="true">＋</span>시험범위 등록</a>
+        <a href="#check"><span aria-hidden="true">✓</span>단원 체크</a>
+        <a href="#understand"><span aria-hidden="true">◈</span>이해도 점검</a>
+        <a href="#calculator"><span aria-hidden="true">◷</span>공부 가능 시간 계산기</a>
+        <a href="#review"><span aria-hidden="true">≡</span>이해도 최종점검</a>
+        <a href="#exams"><span aria-hidden="true">▦</span>시험 D-DAY</a>
+      </nav>
+      <div class="storage"><span aria-hidden="true">●</span><div><strong>엑셀 파일로 저장</strong><small>저장한 파일을 다시 불러오면 기록을 이어 쓸 수 있어요.</small></div></div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="top"><span id="page-label"></span><time id="today"></time></header>
+      <section class="file-bar" aria-label="엑셀 파일 관리">
+        <div class="file-copy">
+          <h2><span aria-hidden="true">▦</span> 엑셀 파일</h2>
+          <p id="file-status" class="caption" aria-live="polite">현재 기록을 .xlsx로 저장하거나 저장한 파일을 불러오세요.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary" id="excel-import">엑셀 불러오기</button>
+          <button type="button" class="primary" id="excel-download">엑셀 저장</button>
+          <button type="button" class="secondary" id="excel-connect" hidden>자동 저장 연결</button>
+        </div>
+        <input hidden id="excel-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+      </section>
+      <!-- 선택한 메뉴의 내용이 이 영역에 들어간다. -->
+      <div id="view"></div>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    </main>
+  </div>
+  <noscript>시험 플래너를 사용하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+</body>
+</html>
