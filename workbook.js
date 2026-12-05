@@ -192,6 +192,8 @@ window.StudyWorkbook = (() => {
   }
 
   function isoDate(value, date1904) {
+    // 시험 일정을 삭제한 과목은 시험 날짜 셀을 비워 둔다.
+    if (!value) return '';
     if (/^\d+(?:\.0+)?$/.test(value)) {
       const serial = Number(value);
       const base = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, serial < 60 ? 31 : 30);

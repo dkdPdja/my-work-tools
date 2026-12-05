@@ -7,6 +7,7 @@
   <title>시험범위 정복하기</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./workbook.js" defer></script>
+  <script src="./auto-storage.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -27,19 +28,17 @@
         <a href="#review"><span aria-hidden="true">≡</span>이해도 최종점검</a>
         <a href="#exams"><span aria-hidden="true">▦</span>시험 D-DAY</a>
       </nav>
-      <div class="storage"><span aria-hidden="true">●</span><div><strong>엑셀 파일로 저장</strong><small>저장한 파일을 다시 불러오면 기록을 이어 쓸 수 있어요.</small></div></div>
+      <div class="storage"><span aria-hidden="true">●</span><div><strong>엑셀 자동 저장</strong><small>이 브라우저의 기록은 방문자별 엑셀 파일에 저장돼요.</small></div></div>
     </aside>
     <main id="main" tabindex="-1">
       <header class="top"><span id="page-label"></span><time id="today"></time></header>
-      <section class="file-bar" aria-label="엑셀 파일 관리">
+      <section class="file-bar" aria-label="엑셀 자동 저장">
         <div class="file-copy">
-          <h2><span aria-hidden="true">▦</span> 엑셀 파일</h2>
-          <p id="file-status" class="caption" aria-live="polite">현재 기록을 .xlsx로 저장하거나 저장한 파일을 불러오세요.</p>
+          <h2><span aria-hidden="true">▦</span> 엑셀 자동 저장</h2>
+          <p id="file-status" class="caption" aria-live="polite">엑셀 파일에 연결하고 있어요.</p>
         </div>
         <div class="actions">
           <button type="button" class="secondary" id="excel-import">엑셀 불러오기</button>
-          <button type="button" class="primary" id="excel-download">엑셀 저장</button>
-          <button type="button" class="secondary" id="excel-connect" hidden>자동 저장 연결</button>
         </div>
         <input hidden id="excel-input" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
       </section>

@@ -1,6 +1,5 @@
 'use strict';
 
-const KEY = 'study-conquest-planner-v1';
 const DAY_MS = 86_400_000;
 const LEVELS = {
   '': { text: '미응답', color: 'neutral' },
@@ -16,33 +15,18 @@ const PAGES = {
 const view = document.querySelector('#view');
 const notice = document.querySelector('#notice');
 let noticeTimer;
-let storageError = false;
-let subjects = loadSubjects();
+let subjects = window.StudyAutoStorage.readCache().subjects;
 let selectedId = subjects[0]?.id ?? '';
 let capacity = '';
 let reviewId = '';
+let editExamId = '';
 let reviewFilter = 'all';
 let page;
-let workbookHandle = null;
-let workbookQueue = Promise.resolve();
-let pickerBusy = false;
+let importBusy = false;
 const workbook = window.StudyWorkbook;
 const statusLine = document.querySelector('#file-status');
 const importButton = document.querySelector('#excel-import');
-const downloadButton = document.querySelector('#excel-download');
-const connectButton = document.querySelector('#excel-connect');
 const fileInput = document.querySelector('#excel-input');
-
-// 한 과목 객체 안에 단원 배열을 둔다. 화면을 다시 그려도 저장된 원본은 이 배열이다.
-function loadSubjects() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(stored) ? stored : [];
-  } catch {
-    storageError = true;
-    return [];
-  }
-}
 
 function notify(message) {
   notice.textContent = message;
@@ -51,106 +35,31 @@ function notify(message) {
 }
 
 function save(message) {
-  // 입력 중인 내용은 브라우저에도 임시 복구용으로 남긴다.
-  try {
-    localStorage.setItem(KEY, JSON.stringify(subjects));
-    notify(message);
-  } catch {
-    notify('브라우저 임시 저장에 실패했어요. 엑셀 버튼으로 파일을 저장해 주세요.');
-  }
-  if (workbookHandle) queueWorkbookWrite();
-}
-
-function workbookName() {
-  return '학습기록-' + dateFromToday(0) + '.xlsx';
-}
-
-function downloadWorkbook() {
-  const url = URL.createObjectURL(workbook.write(subjects));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = workbookName();
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 15000);
-  if (!workbookHandle) statusLine.textContent = '다운로드한 .xlsx 파일을 확인할 수 있어요.';
-  notify('엑셀 다운로드를 시작했어요.');
-}
-
-// 변경할 때마다의 기록을 파일로 만든 뒤 순서대로 저장한다.
-// 파일 쓰기가 겹쳐 예전 기록이 최신 기록을 덮어쓰는 상황을 막는다.
-function queueWorkbookWrite() {
-  const handle = workbookHandle;
-  const snapshot = workbook.write(subjects);
-  statusLine.textContent = '엑셀에 저장 중이에요.';
-  workbookQueue = workbookQueue.then(async () => {
-    if (workbookHandle !== handle) return;
-    let writer;
-    try {
-      writer = await handle.createWritable();
-      await writer.write(snapshot);
-      await writer.close();
-      if (workbookHandle === handle) statusLine.textContent = '자동 저장 완료 · ' + handle.name;
-    } catch {
-      if (writer) await writer.abort().catch(() => {});
-      if (workbookHandle !== handle) return;
-      workbookHandle = null;
-      connectButton.textContent = '자동 저장 연결';
-      statusLine.textContent = '자동 저장이 중단됐어요. 엑셀 저장으로 기록을 내려받으세요.';
-    }
-  });
-}
-
-async function connectWorkbook() {
-  if (pickerBusy) return;
-  setPickerBusy(true);
-  try {
-    const handle = await window.showSaveFilePicker({
-      suggestedName: workbookName(),
-      types: [{ description: 'Excel 통합 문서', accept: { [workbook.MIME]: ['.xlsx'] } }],
-      excludeAcceptAllOption: true
-    });
-    workbookHandle = handle;
-    connectButton.textContent = '저장 파일 변경';
-    queueWorkbookWrite();
-  } catch (error) {
-    if (error.name !== 'AbortError') {
-      notify('자동 저장을 연결하지 못했어요. 엑셀 저장으로 파일을 내려받을 수 있어요.');
-    }
-  } finally {
-    setPickerBusy(false);
-  }
-}
-
-function setPickerBusy(busy) {
-  pickerBusy = busy;
-  importButton.disabled = busy;
-  connectButton.disabled = busy;
+  cloudStorage.update(subjects);
+  notify(message);
 }
 
 async function importWorkbook() {
   const file = fileInput.files[0];
   fileInput.value = '';
-  if (!file || pickerBusy) return;
-  setPickerBusy(true);
+  if (!file || importBusy) return;
+  importBusy = true;
+  importButton.disabled = true;
   try {
     const restored = await workbook.read(file, newId);
     if (subjects.length && !confirm('불러오면 현재 화면의 과목과 단원이 파일의 기록으로 바뀌어요. 계속할까요?')) return;
-    workbookHandle = null;
-    connectButton.textContent = '자동 저장 연결';
     subjects = restored;
     selectedId = '';
     capacity = '';
     reviewId = '';
     reviewFilter = 'all';
     save('엑셀 기록을 불러왔어요.');
-    statusLine.textContent = '불러온 파일 · ' + file.name;
     render();
   } catch {
     notify('파일을 불러올 수 없어요. 이 사이트에서 저장한 .xlsx 파일의 과목·단원 시트를 확인해 주세요.');
   } finally {
-    setPickerBusy(false);
+    importBusy = false;
+    importButton.disabled = false;
   }
 }
 
@@ -197,7 +106,7 @@ function dayDifference(exam, now = new Date()) {
 }
 
 function dateLabel(date) {
-  return date.replace(/-/g, '. ');
+  return date ? date.replace(/-/g, '. ') : '시험 날짜 미정';
 }
 
 function dateFromToday(days) {
@@ -214,7 +123,7 @@ function dday(days) {
 
 function schedule() {
   const now = new Date();
-  return subjects.map(subject => ({ ...subject, days: dayDifference(subject.date, now) }))
+  return subjects.filter(subject => subject.date).map(subject => ({ ...subject, days: dayDifference(subject.date, now) }))
     .sort((a, b) => Number(a.days < 0) - Number(b.days < 0) ||
       (a.days < 0 ? b.days - a.days : a.days - b.days));
 }
@@ -240,11 +149,28 @@ function subjectSelect() {
     </select></label>`;
 }
 
-function examList(exams) {
-  return `<ul class="list">${exams.map(subject => `<li class="list-row">
-    <div><h3>${escapeHtml(subject.name)}</h3><p class="caption">${dateLabel(subject.date)}</p></div>
-    <span class="pill ${subject.days < 0 ? 'past' : ''}">${dday(subject.days)}</span>
-  </li>`).join('')}</ul>`;
+function examList(exams, editable = false) {
+  return `<ul class="list">${exams.map(subject => {
+    const title = escapeHtml(subject.name);
+    const editor = editable && editExamId === subject.id
+      ? `<form id="exam-date-form" class="exam-edit" data-id="${subject.id}">
+          <label>${title} 시험 날짜<input name="date" type="date" required min="1900-01-01" max="9999-12-31" value="${subject.date}"></label>
+          <div class="actions"><button class="primary">날짜 변경</button><button type="button" class="secondary" data-action="cancel-exam-edit" data-id="${subject.id}">취소</button></div>
+        </form>` : '';
+    return `<li class="exam-entry"><div class="list-row exam-row">
+      <div><h3>${title}</h3><p class="caption">${dateLabel(subject.date)}</p></div>
+      <div class="actions exam-actions">${subject.date ? `<span class="pill ${subject.days < 0 ? 'past' : ''}">${dday(subject.days)}</span>` : ''}
+        ${editable ? `<button type="button" class="secondary" data-action="edit-exam" data-id="${subject.id}" aria-label="${title} ${subject.date ? '날짜 수정' : '날짜 지정'}" aria-expanded="${editExamId === subject.id}">${subject.date ? '날짜 수정' : '날짜 지정'}</button>` : ''}
+        ${editable && subject.date ? `<button type="button" class="danger" data-action="delete-exam" data-id="${subject.id}" aria-label="${title} 일정 삭제">일정 삭제</button>` : ''}</div>
+    </div>${editor}</li>`;
+  }).join('')}</ul>`;
+}
+
+function subjectForm(title, button) {
+  return `<form class="panel" id="subject-form">
+    <h2>${title}</h2><label>과목명<input name="name" required maxlength="40" placeholder="예: 자료구조"></label>
+    <label>시험 날짜<input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label>
+    <button class="primary">${button}</button></form>`;
 }
 
 function metric(title, icon, value, description, progress, green = false) {
@@ -274,7 +200,7 @@ function home() {
     <div class="columns"><section class="panel"><div class="section-row"><h2>과목별 진행 현황</h2><a href="#check">단원 체크</a></div>
       ${subjects.length ? `<ul class="list">${subjects.map(subject => {
         const current = counts(subject.units);
-        return `<li class="list-row"><div><h3>${escapeHtml(subject.name)}</h3><p class="caption">완료 ${current.done} / ${current.total}개 단원</p></div><span class="pill">${current.progress}%</span></li>`;
+        return `<li class="list-row"><div><h3>${escapeHtml(subject.name)}</h3><p class="caption">완료 ${current.done} / ${current.total}개 단원</p></div><div class="actions"><span class="pill">${current.progress}%</span><button class="danger" data-action="delete-subject" data-id="${subject.id}" aria-label="${escapeHtml(subject.name)} 과목 삭제">과목 삭제</button></div></li>`;
       }).join('')}</ul>` : empty('과목과 단원을 등록하면 진행 현황이 표시돼요.')}</section>
       <section class="panel"><div class="section-row"><h2>다가오는 시험</h2><a href="#exams">전체 일정</a></div>
       ${nearest ? examList(exams.filter(exam => exam.days >= 0).slice(0, 3)) : empty('예정된 시험이 없어요.')}</section></div>`;
@@ -287,10 +213,7 @@ function register() {
       <button class="danger" data-action="delete-unit" data-id="${unit.id}" aria-label="${escapeHtml(unit.name)} 삭제">삭제</button></li>`).join('')}</ul>`
     : empty('추가한 단원이 여기에 표시돼요.');
   return intro('시험범위 등록', '과목과 시험 날짜를 등록한 뒤 단원별 예상 공부 시간을 분 단위로 입력하세요.') +
-    `<div class="columns"><div class="stack"><form class="panel" id="subject-form">
-      <h2>과목 추가</h2><label>과목명<input name="name" required maxlength="40" placeholder="예: 자료구조"></label>
-      <label>시험 날짜<input name="date" type="date" required min="1900-01-01" max="9999-12-31"></label>
-      <button class="primary">과목 추가</button></form>
+    `<div class="columns"><div class="stack">${subjectForm('과목 추가', '과목 추가')}
       <form class="panel" id="unit-form"><h2>단원 추가</h2>
       ${subject ? `<p class="caption">${escapeHtml(subject.name)}에 단원을 추가해요.</p>
       <label>단원명<input name="name" required maxlength="60" placeholder="예: AVL 트리"></label>
@@ -308,8 +231,9 @@ function unitScreen(kind) {
   if (!subject) return heading + empty('과목을 먼저 등록해 주세요.', true);
   const rows = subject.units.map(unit => checking ?
     `<li class="list-row"><label class="unit-check"><input type="checkbox" data-done="${unit.id}" ${unit.done ? 'checked' : ''}>
-      <span>${escapeHtml(unit.name)}<small class="caption">${formatMinutes(unit.minutes)}</small></span></label></li>` :
-    `<li class="list-row stacked-row"><div><h3>${escapeHtml(unit.name)}</h3></div>${levelSelect(unit)}</li>`).join('');
+      <span>${escapeHtml(unit.name)}<small class="caption">${formatMinutes(unit.minutes)}</small></span></label>
+      ${clearUnitButton(unit, true)}</li>` :
+    `<li class="list-row stacked-row"><div><h3>${escapeHtml(unit.name)}</h3></div><div class="actions">${levelSelect(unit)}${clearUnitButton(unit)}</div></li>`).join('');
   const stats = counts(subject.units);
   return heading + `<section class="panel">${subjectSelect()}
     <div class="score-head" id="subject-score">${subjectScore(kind, stats)}</div>
@@ -332,6 +256,14 @@ function levelSelect(unit) {
   </select>`;
 }
 
+function clearUnitButton(unit, completion = false) {
+  const label = completion ? '완료 기록 삭제' : '이해도 기록 삭제';
+  const action = completion ? 'clear-done' : 'clear-level';
+  const disabled = !(completion ? unit.done : unit.level);
+  return `<button type="button" class="danger" data-action="${action}" data-id="${unit.id}"
+    aria-label="${escapeHtml(unit.name)} ${label}" ${disabled ? 'disabled' : ''}>${label}</button>`;
+}
+
 function review() {
   const subject = activeSubject();
   const heading = intro('이해도 최종점검', '점검 결과를 다시 보고, 복습을 마친 단원의 이해도를 수정하세요.');
@@ -345,7 +277,8 @@ function review() {
     ${units.length ? `<ul class="list">${units.map(unit => `<li class="list-row stacked-row">
       <div><h3>${escapeHtml(unit.name)}</h3><p class="caption">${formatMinutes(unit.minutes)}</p></div>
       <div class="actions"><span class="pill ${LEVELS[unit.level].color}">${LEVELS[unit.level].text}</span>
-      ${unit.id === reviewId ? levelSelect(unit) : `<button class="secondary" data-action="edit-level" data-id="${unit.id}">수정</button>`}</div>
+      ${unit.id === reviewId ? levelSelect(unit) : `<button class="secondary" data-action="edit-level" data-id="${unit.id}">수정</button>`}
+      ${clearUnitButton(unit)}</div>
     </li>`).join('')}</ul>` : empty('표시할 단원이 없어요.')}</section>`;
 }
 
@@ -356,7 +289,8 @@ function calculator() {
   return heading + `<div class="columns"><form class="panel" id="time-form"><h2>공부 시간 입력</h2>
     ${subjectSelect()}
     <label>하루 공부 가능 시간 (분)<input name="capacity" required min="0" max="1440" step="1" type="number" value="${capacity}" placeholder="예: 90"></label>
-    <button class="primary">비교하기</button></form>
+    <div class="actions"><button class="primary">비교하기</button>
+    <button type="button" class="secondary" data-action="clear-time">입력 초기화</button></div></form>
     <section class="panel" id="calculation" aria-live="polite">${calculation(subject)}</section></div>`;
 }
 
@@ -364,6 +298,7 @@ function calculator() {
 function calculation(subject) {
   const heading = '<h2>시간 비교 결과</h2>';
   if (!subject.units.length) return heading + empty('시간을 비교하려면 단원을 추가해 주세요.', true);
+  if (!subject.date) return heading + empty('시험 날짜가 미정이에요. 시험 D-DAY 메뉴에서 날짜를 지정해 주세요.');
   if (capacity === '') return heading + empty('하루 공부 가능 시간을 입력하면 비교 결과가 표시돼요.');
   const days = Math.max(0, dayDifference(subject.date));
   const needed = subject.units.filter(unit => !unit.done).reduce((total, unit) => total + unit.minutes, 0);
@@ -377,11 +312,17 @@ function calculation(subject) {
 }
 
 function examsPage() {
-  return intro('시험 D-DAY', '과목별 시험 날짜와 남은 날짜를 확인하세요.') +
-    `<section class="panel"><h2>시험 일정</h2>${subjects.length ? examList(schedule()) : empty('아직 등록한 시험이 없어요.', true)}</section>`;
+  const exams = schedule();
+  const undated = subjects.filter(subject => !subject.date);
+  return intro('시험 D-DAY', '시험을 추가하거나 날짜를 수정하고, 과목별 남은 날짜를 확인하세요.') +
+    `<div class="columns exam-columns"><div class="stack">
+      <section class="panel"><h2>시험 일정</h2>
+        ${exams.length ? examList(exams, true) : empty('등록된 시험 일정이 없어요.')}</section>
+      ${undated.length ? '<section class="panel"><h2>날짜 미정 과목</h2>' + examList(undated, true) + '</section>' : ''}
+    </div>${subjectForm('시험 추가', '시험 추가')}</div>`;
 }
 
-// 주소의 # 뒤 메뉴 이름을 읽어 표시할 화면을 고른다.
+// 주소의 # 뒤 메뉴 이름으로 화면을 고른다.
 function render() {
   const current = location.hash.slice(1);
   page = Object.hasOwn(PAGES, current) ? current : 'home';
@@ -407,6 +348,17 @@ view.addEventListener('submit', event => {
   if (event.target.id === 'time-form') {
     capacity = Number(fields.get('capacity'));
     document.querySelector('#calculation').innerHTML = calculation(activeSubject());
+    return;
+  }
+  if (event.target.id === 'exam-date-form') {
+    const subject = subjects.find(item => item.id === event.target.dataset.id);
+    if (!subject) return;
+    // 과목 객체의 시험 날짜만 바꾼다. 단원 배열과 학습 기록은 그대로 둔다.
+    subject.date = fields.get('date');
+    editExamId = '';
+    save('시험 날짜를 변경했어요.');
+    render();
+    view.querySelector(`[data-action="edit-exam"][data-id="${subject.id}"]`)?.focus();
     return;
   }
   const name = String(fields.get('name') ?? '').trim();
@@ -462,6 +414,9 @@ view.addEventListener('change', event => {
     document.querySelector('#review-filter').focus();
   } else {
     document.querySelector('#subject-score').innerHTML = subjectScore(page, counts(subject.units));
+    const action = page === 'check' ? 'clear-done' : 'clear-level';
+    const clearButton = view.querySelector(`[data-action="${action}"][data-id="${unit.id}"]`);
+    if (clearButton) clearButton.disabled = !(page === 'check' ? unit.done : unit.level);
   }
 });
 
@@ -478,18 +433,63 @@ view.addEventListener('click', event => {
         { id: newId(), name: '웹 프로그래밍 (예시)', date: dateFromToday(9), units: [
           makeUnit('HTML 문서 구조', 25, true, 'mastered'), makeUnit('CSS 레이아웃', 45, false, 'retry')] }
       ];
-      save('예시 과목 두 개를 추가했어요. 등록 화면에서 삭제할 수 있어요.');
+      save('예시 과목 두 개를 추가했어요. 홈에서 필요 없는 과목을 삭제할 수 있어요.');
       break;
-    case 'delete-subject':
-      if (!subject || !confirm('이 과목과 연결된 단원을 모두 삭제할까요?')) return;
-      subjects = subjects.filter(entry => entry.id !== subject.id);
+    case 'delete-subject': {
+      const removed = button.dataset.id ? subjects.find(item => item.id === button.dataset.id) : subject;
+      if (!removed || !confirm(`‘${removed.name}’ 과목과 포함된 단원 ${removed.units.length}개를 모두 삭제할까요?`)) return;
+      subjects = subjects.filter(entry => entry.id !== removed.id);
       save('과목을 삭제했어요.');
       break;
+    }
     case 'delete-unit':
       if (!subject || !confirm('이 단원과 학습 기록을 삭제할까요?')) return;
       subject.units = subject.units.filter(unit => unit.id !== button.dataset.id);
       save('단원을 삭제했어요.');
       break;
+    case 'delete-exam': {
+      const exam = subjects.find(item => item.id === button.dataset.id);
+      if (!exam?.date || !confirm(`‘${exam.name}’의 시험 일정만 삭제할까요? 단원과 공부 기록은 유지됩니다.`)) return;
+      exam.date = '';
+      editExamId = '';
+      save('시험 일정을 삭제했어요.');
+      render();
+      view.querySelector(`[data-action="edit-exam"][data-id="${exam.id}"]`)?.focus();
+      return;
+    }
+    case 'clear-done':
+    case 'clear-level': {
+      const unit = subject?.units.find(item => item.id === button.dataset.id);
+      if (!unit) return;
+      const completion = button.dataset.action === 'clear-done';
+      if (completion) {
+        unit.done = false;
+        save('완료 기록을 삭제했어요.');
+      } else {
+        unit.level = '';
+        reviewId = '';
+        save('이해도 기록을 삭제했어요.');
+      }
+      render();
+      const input = completion ? 'data-done' : 'data-level';
+      (view.querySelector(`[${input}="${unit.id}"]`) ?? view.querySelector('#review-filter'))?.focus();
+      return;
+    }
+    case 'clear-time':
+      capacity = '';
+      render();
+      view.querySelector('#time-form input')?.focus();
+      return;
+    case 'edit-exam':
+      editExamId = button.dataset.id;
+      render();
+      view.querySelector('#exam-date-form input')?.focus();
+      return;
+    case 'cancel-exam-edit':
+      editExamId = '';
+      render();
+      view.querySelector(`[data-action="edit-exam"][data-id="${button.dataset.id}"]`)?.focus();
+      return;
     case 'edit-level':
       reviewId = button.dataset.id;
       render();
@@ -499,24 +499,23 @@ view.addEventListener('click', event => {
   render();
 });
 
-connectButton.hidden = typeof window.showSaveFilePicker !== 'function';
-connectButton.addEventListener('click', connectWorkbook);
-downloadButton.addEventListener('click', downloadWorkbook);
+const cloudStorage = window.StudyAutoStorage.start({
+  report(message) { statusLine.textContent = message; },
+  restore(savedSubjects) {
+    subjects = savedSubjects;
+    if (!view.contains(document.activeElement) || !document.activeElement.matches('input, select, textarea')) render();
+  },
+  makeId: newId
+});
 importButton.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', importWorkbook);
 
 window.addEventListener('hashchange', () => {
+  editExamId = '';
   render();
   document.querySelector('#main').focus();
-});
-window.addEventListener('storage', event => {
-  if (event.key === KEY || event.key === null) {
-    subjects = loadSubjects();
-    render();
-  }
 });
 window.addEventListener('focus', () => {
   if (document.querySelector('#today').dateTime !== dateFromToday(0)) render();
 });
 render();
-if (storageError) notify('기존 저장 데이터를 읽지 못했어요.');

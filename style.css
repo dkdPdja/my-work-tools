@@ -157,3 +157,19 @@ form button { justify-self: start; }
 @media (max-width: 450px) {
   .file-bar button { min-height: 42px; padding-inline: 9px; }
 }
+
+/* 일정 카드 안에서 날짜를 바로 편집한다. */
+.exam-entry + .exam-entry { border-top: 1px solid var(--line); }
+.exam-row { border-top: 0; }
+.exam-entry .exam-row { padding: 12px 0; }
+.exam-entry:first-child .exam-row { padding-top: 4px; }
+.exam-entry:last-child .exam-row { padding-bottom: 0; }
+.exam-edit { max-width: 360px; padding: 12px; margin: 8px 0 12px; border-radius: 10px; background: #f6f2ff; }
+.exam-actions { justify-content: flex-end; }
+@media (max-width: 700px) {
+  .exam-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 410px) {
+  .exam-row { align-items: flex-start; }
+  .exam-actions { flex-direction: column; align-items: flex-end; }
+}
